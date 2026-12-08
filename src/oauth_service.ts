@@ -18,6 +18,7 @@ import { WithRequestID } from '@restorecommerce/chassis-srv/lib/microservice/tra
 import { FindByTokenRequest } from '@restorecommerce/rc-grpc-clients/dist/generated-server/io/restorecommerce/user.js';
 import {
   Filter_Operation,
+  Filter_ValueType,
   FilterOp_Operator,
   ReadRequest
 } from '@restorecommerce/rc-grpc-clients/dist/generated-server/io/restorecommerce/resource_base.js';
@@ -121,6 +122,16 @@ export class OAuthService implements OAuthServiceImplementation<WithRequestID> {
       const resp = await this.accountResolvers[oauthService](data.access_token);
       const users = await this.userService.superRead(ReadRequest.fromPartial({
         filters: [
+          {
+            filters: [
+              {
+                field: 'active',
+                operation: Filter_Operation.eq,
+                value: 'true',
+                type: Filter_ValueType.BOOLEAN 
+              }
+            ]
+          },
           {
             filters: [
               {
