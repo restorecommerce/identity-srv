@@ -1,12 +1,23 @@
-let meta = node.meta
-let owner = meta.owners
-let found = (
-    for o in owner
-    for arg in @customArguments
-      filter o.id == "urn:restorecommerce:acs:names:ownerIndicatoryEntity" && o.value == arg.entity
-      let nestedAttributes = o.attributes
-      for ownerInst in nestedAttributes
-        filter ownerInst.id == "urn:restorecommerce:acs:names:ownerInstance" && ownerInst.value in arg.instance    
-      return true
+LET owners = (
+  FILTER node.meta.owners != NULL
+  FOR o IN node.meta.owners
+    FILTER o.id == "urn:restorecommerce:acs:names:ownerIndicatoryEntity"
+    FOR arg IN @customArguments
+      FILTER o.value == arg.entity
+      FOR ownerInst IN o.attributes
+        FILTER ownerInst.id == "urn:restorecommerce:acs:names:ownerInstance"
+        FILTER ownerInst.value IN arg.instance
+        RETURN TRUE
 )
-filter true in found
+LET acls = (
+  FILTER node.meta.acls != NULL
+  FOR a IN node.meta.acls
+    FILTER a.id == "urn:restorecommerce:acs:names:aclIndicatoryEntity"
+    FOR arg IN @customArguments
+      FILTER a.value == arg.entity
+      FOR aclInst IN a.attributes
+        FILTER aclInst.id == "urn:restorecommerce:acs:names:aclInstance"
+        FILTER aclInst.value IN arg.instance
+        RETURN TRUE
+)
+FILTER TRUE IN APPEND(owners, acls)
